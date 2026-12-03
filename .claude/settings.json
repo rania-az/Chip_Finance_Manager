@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(**/data/protected/**)",
+      "Write(**/data/protected/**)",
+      "NotebookEdit(**/data/protected/**)",
+      "Bash(*data/protected*)",
+      "Bash(*data\\protected*)",
+      "Bash(attrib *)",
+      "PowerShell(*data/protected*)",
+      "PowerShell(*data\\protected*)",
+      "PowerShell(*attrib*)",
+      "PowerShell(*IsReadOnly*)",
+      "Edit(**/.claude/settings.json)",
+      "Write(**/.claude/settings.json)"
+    ]
+  }
+}
