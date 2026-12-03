@@ -22,6 +22,16 @@ CLI (`main.py`, rich) και GUI (`app.py`, Streamlit + Plotly). Η γλώσσα
   `tests/test_data_protection.py` ελέγχει ότι δεν υπάρχουν μέθοδοι write/save/update/delete/insert.
 - Tests που χρειάζονται παραποιημένα δεδομένα δουλεύουν σε **αντίγραφα** σε `tmp_path`.
 - Αν χρειαστεί αλλαγή στα δεδομένα, σταματάς και ζητάς από τη χρήστρια να την κάνει η ίδια.
+- Τα deny rules απορρίπτουν **κάθε** εντολή Bash/PowerShell που περιέχει `data/protected`,
+  ακόμα και για ανάγνωση ή για το αντίγραφο μέσα στο Docker container. Για ανάγνωση
+  χρησιμοποιείς το εργαλείο Read. Αντίγραφο των ίδιων κανόνων υπάρχει και στο
+  `..\.claude\settings.json` (φάκελος `Projects βιογραφικού`), για τις συνεδρίες που
+  ξεκινούν από εκεί.
+
+## Επικοινωνία
+
+- Οι απαντήσεις προς τη χρήστρια γράφονται στα **ελληνικά**.
+- Push στο GitHub γίνεται μόνο όταν το ζητήσει.
 
 ## Περιβάλλον (Windows)
 
@@ -32,6 +42,13 @@ CLI (`main.py`, rich) και GUI (`app.py`, Streamlit + Plotly). Η γλώσσα
   πάντα σε εισαγωγικά.
 - Η κονσόλα χρησιμοποιεί cp1253. Το `main.py` κάνει reconfigure το stdout σε UTF-8, και
   αυτό πρέπει να μείνει.
+- Στο Git Bash το `python` είναι το stub του Microsoft Store, που δεν κάνει τίποτα.
+  Χρησιμοποιείς `.venv/Scripts/python.exe`.
+- Προεπισκόπηση του GUI στο browser pane: configuration `chip-finance-gui` στο
+  `..\.claude\launch.json`. Μετά από αλλαγή στο `app.py` πατάς «Rerun» στη σελίδα. Η θύρα
+  8501 είναι κοινή με το Docker container, οπότε τρέχει μόνο ένα από τα δύο κάθε φορά.
+- Το Docker Desktop είναι εγκατεστημένο στο `%LOCALAPPDATA%\Programs\DockerDesktop` και δεν
+  ξεκινά αυτόματα. Αν το `docker info` αποτυγχάνει, ξεκινάς το `Docker Desktop.exe` από εκεί.
 
 ## Εντολές
 
@@ -99,5 +116,33 @@ docker compose up -d --build                          # Docker (Linux), http://l
 ## Git
 
 - Remote: `origin` → https://github.com/rania-az/Chip_Finance_Manager.git (branch `main`).
+  Το push γίνεται μέσω Git Credential Manager (χρήστης `rania-az`). Το `gh` CLI δεν είναι
+  εγκατεστημένο.
 - Το `.gitattributes` κρατά το `data/protected/**` ως `-text`, για να μην αλλάζουν τα line
   endings και τα SHA-256. Δεν αλλάζεις αυτή τη ρύθμιση.
+
+## Κατάσταση έργου (τελευταία ενημέρωση: 3/12/2026)
+
+**Ολοκληρώθηκαν** (όλα έχουν γίνει commit και push στο `main`):
+- Υπολογισμοί με τη νομοθεσία 2026 και CLI με rich.
+- 4 επίπεδα προστασίας δεδομένων: deny rules, `attrib +R`, read-only κώδικας, SHA-256.
+- Streamlit GUI με 4 καρτέλες, που ελέγχθηκε στο browser.
+- Docker Compose. Ελέγχθηκε σε Linux container: healthy, 25/25 tests στο build,
+  read-only filesystem.
+- CLAUDE.md.
+
+**Γνωστά θέματα / περιορισμοί:**
+- Σε πολύ στενό παράθυρο (περίπου 800px μαζί με το sidebar) οι ετικέτες των 5 καρτών KPI
+  κόβονται με «…». Τα ποσά όμως φαίνονται ολόκληρα.
+- Δεν υπολογίζονται το τέλος επιτηδεύματος Α.Ε., το χαρτόσημο 3,6% στο επαγγελματικό
+  ενοίκιο και οι διαφορετικές εισφορές βαρέων/ανθυγιεινών (ΚΠΚ), γιατί δεν επιβεβαιώθηκαν
+  οι τιμές τους για το 2026.
+- Έχει ανακοινωθεί νέα μείωση των εργοδοτικών εισφορών για το 2027. Οι συντελεστές στο
+  `config.py` πρέπει να ξαναελεγχθούν τον Ιανουάριο 2027.
+- Το README έχει μόνο το γράφημα matplotlib και όχι screenshot του GUI.
+
+**Πιθανά επόμενα βήματα** (μόνο αν τα ζητήσει η χρήστρια):
+- Screenshot του GUI στο README.
+- Δωρεάν δημοσίευση στο Streamlit Community Cloud, για link στο βιογραφικό.
+- GitHub Actions CI που τρέχει `pytest` και `docker build` σε κάθε push.
+- Ρυθμίσεις για τέκνα και ηλικία κάτω των 25/30 στον υπολογισμό του φόρου μισθωτών.
