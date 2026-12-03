@@ -13,21 +13,28 @@ import sys
 from dataclasses import replace
 from pathlib import Path
 
-from rich.console import Console
-from rich.panel import Panel
-from rich.table import Table
+try:
+    from rich.console import Console
+    from rich.panel import Panel
+    from rich.table import Table
+except ModuleNotFoundError:
+    sys.exit("Δεν βρέθηκαν οι βιβλιοθήκες. Τρέξτε την εφαρμογή μέσα από το virtual environment:\n"
+             "  .venv\\Scripts\\activate      (cmd)  ή  .venv\\Scripts\\Activate.ps1 (PowerShell)\n"
+             "  python main.py\n"
+             "ή απευθείας:  .venv\\Scripts\\python.exe main.py")
 
 from finance import CompanyConfig, FinanceCalculator, FinancialReport
 from finance.data_loader import ReadOnlyRepository
 from finance.integrity import IntegrityError
 
+from finance.formatting import eur
+
+# Οι κονσόλες των Windows με ελληνική κωδικοσελίδα (cp1253) δεν έχουν σύμβολα όπως το ✔.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+
 console = Console()
-
-
-def eur(value: float) -> str:
-    """Μορφή ελληνικού ποσού: 1.234,56 €"""
-    text = f"{value:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
-    return f"{text} €"
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:

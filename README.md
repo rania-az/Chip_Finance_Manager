@@ -67,18 +67,37 @@
 Τα tests ([tests/test_data_protection.py](tests/test_data_protection.py)) επιβεβαιώνουν ότι
 οι παραποιήσεις εντοπίζονται. Γίνονται πάντα σε προσωρινά αντίγραφα.
 
-## Εγκατάσταση και εκτέλεση
+## Γραφική διεπαφή (Streamlit)
+
+Διαδραστικός πίνακας ελέγχου στον browser:
+
+- **Πλαϊνή μπάρα** με sliders και πεδία για σενάρια «τι θα γινόταν αν», όπως παλέτες, τιμή,
+  προσωπικό και έξοδα, εναλλαγή μήνα και έτους και κουμπί επαναφοράς.
+- **Κάρτες KPI** με τη μεταβολή σε σχέση με το βασικό σενάριο.
+- **Επισκόπηση**: γράφημα καταρράκτη από τα έσοδα στο καθαρό κέρδος και κατανομή εξόδων.
+- **Μισθοδοσία**: πού πηγαίνει κάθε ευρώ κόστους εργαζομένου (καθαρά, ΕΦΚΑ, φόρος).
+- **Τιμολόγια**: προβολή μόνο για ανάγνωση, με ένδειξη ελέγχου SHA-256.
+- **Νομοθεσία**: οι συντελεστές που εφαρμόζονται.
+
+Εκκίνηση με διπλό κλικ στο `start_gui.bat` ή με:
+
+```powershell
+.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+## Εγκατάσταση και εκτέλεση (γραμμή εντολών)
 
 ```powershell
 py -3.12 -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+.venv\Scripts\python.exe -m pip install -r requirements.txt
 
+# Αν το PowerShell δεν επιτρέπει το Activate.ps1, τρέξτε απευθείας με .venv\Scripts\python.exe
+.venv\Scripts\Activate.ps1
 python main.py                  # μηνιαία αναφορά
 python main.py --months 12      # ετήσια αναφορά
 python main.py --pallets 3      # σενάριο με 3 παλέτες/μήνα
 python main.py --chart          # αποθήκευση γραφήματος στο reports/
-pytest -q                       # 22 tests
+pytest -q                       # 25 tests
 ```
 
 ## Δομή
@@ -90,12 +109,14 @@ finance/
   models.py        αμετάβλητα μοντέλα Invoice / Customer
   data_loader.py   ανάγνωση δεδομένων μόνο για ανάγνωση
   integrity.py     έλεγχος SHA-256
-  charts.py        γράφημα matplotlib
+  charts.py        γράφημα matplotlib (CLI)
+  formatting.py    ελληνική μορφή ποσών
 data/protected/    εικονικά τιμολόγια και πελάτης (read-only)
 tests/             pytest
 main.py            CLI με rich
+app.py             γραφική διεπαφή Streamlit + Plotly
 ```
 
 ## Τεχνολογίες
 
-Python 3.12 · rich · matplotlib · pytest · dataclasses · hashlib
+Python 3.12 · Streamlit · Plotly · rich · matplotlib · pandas · pytest · dataclasses · hashlib

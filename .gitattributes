@@ -1,2 +1,4 @@
 # Τα προστατευμένα δεδομένα δεν αλλάζουν line endings, ώστε τα SHA-256 να μένουν ίδια σε κάθε clone.
 data/protected/** -text
+
+*.bat text eol=crlf

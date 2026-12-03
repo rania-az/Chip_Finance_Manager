@@ -64,7 +64,23 @@ def test_employee_net_pay(calc):
     assert pay.net_per_payment == 1_164.79
 
 
-@pytest.mark.parametrize("field", ["employees", "pallets_per_month", "rent", "chip_price"])
+def test_break_even(calc):
+    # σταθερά 45.176,50 € / (175.000 - 4.000) ανά παλέτα -> 1 παλέτα
+    assert calc.monthly_fixed_costs() == 45_176.50
+    assert calc.contribution_per_pallet() == 171_000.00
+    assert calc.break_even_pallets() == 1
+
+
+def test_break_even_with_cheap_chips():
+    calc = FinanceCalculator(CompanyConfig(chip_price=20))  # 7.000 - 4.000 = 3.000/παλέτα
+    assert calc.break_even_pallets() == 16  # ceil(45.176,5 / 3.000)
+
+
+def test_no_break_even_when_each_pallet_loses_money():
+    assert FinanceCalculator(CompanyConfig(chip_price=10)).break_even_pallets() is None
+
+
+@pytest.mark.parametrize("field",["employees", "pallets_per_month", "rent", "chip_price"])
 def test_negative_values_rejected(field):
     with pytest.raises(ValueError):
         CompanyConfig(**{field: -1})

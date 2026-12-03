@@ -1,6 +1,7 @@
 """Υπολογισμός εσόδων, εξόδων, φόρων και κέρδους."""
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 from .config import CompanyConfig, GreekTaxRules
@@ -123,6 +124,28 @@ class FinanceCalculator:
         net = _r(taxable - tax)
         return EmployeeNetPay(annual_gross, efka, taxable, tax, net,
                               _r(net / r.salaries_per_year))
+
+    # ---- Νεκρό σημείο ------------------------------------------------------
+    def monthly_fixed_costs(self) -> float:
+        """Έξοδα που δεν εξαρτώνται από την παραγωγή (μισθοδοσία + λειτουργικά)."""
+        c = self.company
+        return _r(self.monthly_gross_salaries() + self.monthly_employer_efka()
+                  + c.electricity + c.rent + c.water)
+
+    def contribution_per_pallet(self) -> float:
+        """Έσοδο ανά παλέτα μείον το κόστος κατασκευής της."""
+        c = self.company
+        return _r(c.chips_per_pallet * c.chip_price - c.pallet_cost)
+
+    def break_even_pallets(self) -> int | None:
+        """Ελάχιστες ολόκληρες παλέτες/μήνα για μη αρνητικό κέρδος προ φόρων.
+
+        Επιστρέφει None αν κάθε παλέτα έχει ζημιά (δεν υπάρχει νεκρό σημείο).
+        """
+        margin = self.contribution_per_pallet()
+        if margin <= 0:
+            return None
+        return math.ceil(self.monthly_fixed_costs() / margin)
 
     # ---- Αναφορές --------------------------------------------------------
     def report(self, months: int = 1) -> FinancialReport:
