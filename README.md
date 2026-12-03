@@ -100,6 +100,26 @@ python main.py --chart          # αποθήκευση γραφήματος στ
 pytest -q                       # 25 tests
 ```
 
+## Εκτέλεση με Docker (Linux / macOS / Windows)
+
+Χρειάζεται μόνο Docker με Compose v2:
+
+```bash
+git clone https://github.com/rania-az/Chip_Finance_Manager.git
+cd Chip_Finance_Manager
+docker compose up -d --build        # χτίσιμο + εκκίνηση
+# άνοιγμα: http://localhost:8501
+
+docker compose run --rm chip-finance python main.py --months 12   # η εφαρμογή γραμμής εντολών
+docker compose logs -f                                            # logs
+docker compose down                                               # διακοπή
+```
+
+Το image χτίζεται **μόνο αν περάσουν όλα τα tests**, μαζί με τον έλεγχο SHA-256.
+Το container τρέχει με αυστηρές ρυθμίσεις ασφαλείας: μη-root χρήστη, filesystem μόνο για
+ανάγνωση (`read_only`), χωρίς δυνατότητες kernel (`cap_drop: ALL`), `no-new-privileges`,
+όρια μνήμης και CPU, ενώ τα δεδομένα έχουν δικαιώματα `0444`.
+
 ## Δομή
 
 ```

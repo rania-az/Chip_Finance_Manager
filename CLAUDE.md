@@ -40,7 +40,19 @@ CLI (`main.py`, rich) και GUI (`app.py`, Streamlit + Plotly). Η γλώσσα
 .venv\Scripts\python.exe main.py [--pallets N] [--months 12] [--chart]
 .venv\Scripts\python.exe -m streamlit run app.py      # GUI στο http://localhost:8501
 start_gui.bat                                         # GUI με διπλό κλικ
+docker compose up -d --build                          # Docker (Linux), http://localhost:8501
 ```
+
+## Docker
+
+- Το `Dockerfile` (python:3.12-slim) τρέχει το `pytest` κατά το build ως μη-root χρήστης
+  (uid 10001). Αν αποτύχει κάποιο test, δεν χτίζεται image.
+- Το `docker-compose.yml` έχει τις ρυθμίσεις `read_only: true`, tmpfs μόνο στο `/tmp`
+  (εκεί δείχνουν τα HOME και MPLCONFIGDIR), `cap_drop: ALL`, `no-new-privileges` και όρια
+  μνήμης και CPU. Αυτές οι δικλείδες δεν χαλαρώνουν.
+- Το `docker compose run ... main.py --chart` δεν μπορεί να γράψει στο `reports/`, επειδή το
+  filesystem είναι read-only. Αυτό είναι αναμενόμενο.
+- Όταν προστίθεται νέα εξάρτηση, μπαίνει στο `requirements.txt` με σταθερή έκδοση.
 
 ## Αρχιτεκτονική
 

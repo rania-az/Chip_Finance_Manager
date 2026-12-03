@@ -19,6 +19,7 @@ from finance.integrity import IntegrityError, verify_integrity
 def data_copy(tmp_path):
     dest = tmp_path / "protected"
     shutil.copytree(DEFAULT_DATA_DIR, dest)
+    os.chmod(dest, 0o755)  # στο Linux ο φάκελος είναι 0555 στο container
     for f in dest.iterdir():  # τα αντίγραφα κληρονομούν το read-only
         os.chmod(f, stat.S_IWRITE | stat.S_IREAD)
     return dest

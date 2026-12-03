@@ -1,0 +1,23 @@
+# Εκκίνηση:   docker compose up -d --build     και μετά   http://localhost:8501
+# CLI:        docker compose run --rm chip-finance python main.py --months 12
+# Διακοπή:    docker compose down
+services:
+  chip-finance:
+    build: .
+    image: chip-finance-manager:latest
+    container_name: chip-finance-manager
+    ports:
+      - "8501:8501"
+    restart: unless-stopped
+
+    # Δικλείδες ασφαλείας
+    read_only: true              # όλο το filesystem του container είναι μόνο για ανάγνωση
+    tmpfs:
+      - /tmp:size=64m            # ο μόνος εγγράψιμος χώρος (προσωρινά αρχεία Streamlit/matplotlib)
+    user: "10001:10001"          # μη-root χρήστης
+    cap_drop:
+      - ALL                      # καμία ειδική δυνατότητα του kernel
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    cpus: 1.0

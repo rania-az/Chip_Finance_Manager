@@ -1,0 +1,14 @@
+.venv/
+.git/
+.idea/
+.vscode/
+.claude/
+__pycache__/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+reports/
+start_gui.bat
+Dockerfile
+docker-compose.yml
+.dockerignore
